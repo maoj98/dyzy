@@ -5,6 +5,38 @@ interface FunnelChartProps {
   data: FunnelData[];
 }
 
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload?: FunnelData }>;
+}
+
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0]?.payload;
+  if (!item) return null;
+  return (
+    <div
+      style={{
+        backgroundColor: '#0f172a',
+        border: '1px solid #475569',
+        borderRadius: '8px',
+        padding: '12px 16px',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+      }}
+    >
+      <p style={{ color: '#ffffff', fontSize: '15px', fontWeight: 700, margin: '0 0 6px 0' }}>
+        {item.stage}
+      </p>
+      <p style={{ color: '#38bdf8', fontSize: '14px', fontWeight: 600, margin: '0 0 4px 0' }}>
+        成本：¥{item.value.toLocaleString()}
+      </p>
+      <p style={{ color: '#a5f3fc', fontSize: '13px', fontWeight: 500, margin: 0 }}>
+        资源数：{item.count} 项
+      </p>
+    </div>
+  );
+}
+
 export default function FunnelChart({ data }: FunnelChartProps) {
   if (!data || data.length === 0) {
     return (
@@ -20,25 +52,10 @@ export default function FunnelChart({ data }: FunnelChartProps) {
   }));
 
   return (
-    <div className="h-[300px] w-full pr-12">
+    <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsFunnelChart>
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#1e293b',
-              border: '1px solid #334155',
-              borderRadius: '6px',
-              color: '#f1f5f9',
-              fontSize: '12px',
-            }}
-            formatter={(value: number, name: string, props: { payload?: FunnelData }) => {
-              const count = props?.payload?.count ?? 0;
-              return [
-                `¥${value.toLocaleString()} (${count} 项)`,
-                name
-              ];
-            }}
-          />
+        <RechartsFunnelChart margin={{ top: 10, right: 140, bottom: 10, left: 10 }}>
+          <Tooltip content={<CustomTooltip />} />
           <Funnel
             dataKey="value"
             nameKey="stage"
@@ -52,16 +69,19 @@ export default function FunnelChart({ data }: FunnelChartProps) {
             ))}
             <LabelList
               position="right"
-              fill="#e2e8f0"
-              fontSize="11"
+              fill="#ffffff"
+              stroke="none"
+              fontSize={14}
+              fontWeight={600}
               dataKey="stage"
-              offset={8}
+              offset={16}
             />
             <LabelList
               position="center"
               fill="#ffffff"
-              fontSize="12"
-              fontWeight="bold"
+              stroke="none"
+              fontSize={18}
+              fontWeight={700}
               dataKey="count"
             />
           </Funnel>
